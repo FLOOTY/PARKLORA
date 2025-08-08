@@ -37,7 +37,6 @@ class Handler(BaseHTTPRequestHandler):
             # Filtrage précis sur m_type pour les LoRaWAN frames
             m_type = body_json.get("m_type")
             if m_type in ["ConfirmedDataUp", "UnconfirmedDataDown"]:
-                # On aplatit le payload et on ajoute event_type
                 doc_frame = {
                     "timestamp": datetime.utcnow().isoformat(),
                     "event_type": m_type,
@@ -83,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
                 lora = txinfo.get("modulation", {}).get("lora", {}) if txinfo.get("modulation") else {}
 
                 utc_time = datetime.strptime(up.get("time"), "%Y-%m-%dT%H:%M:%S.%f%z")
-                local_time = utc_time.astimezone()  # convertit en heure locale de la machine
+                local_time = utc_time.astimezone() 
                 print("Heure locale :", local_time)
 
                 doc = {
@@ -126,7 +125,6 @@ class Handler(BaseHTTPRequestHandler):
                     "timestamp", "deduplicationId", "time", "time_local", "applicationName", "deviceName", "devEui", "devAddr",
                     "adr", "dr", "fCnt", "fPort", "confirmed", "data", "gatewayId", "uplinkId", "rssi", "snr", "channel", "board",
                     "crcStatus", "frequency",
-                    # New fields
                     "bandwidth", "spreadingFactor", "codeRate", "latitude", "longitude", "altitude"
                 ]
                 write_header = not os.path.exists(csv_file)
@@ -134,9 +132,8 @@ class Handler(BaseHTTPRequestHandler):
                     writer = csv.DictWriter(f, fieldnames=fieldnames)
                     if write_header:
                         writer.writeheader()
-                    # Conversion des valeurs datetime en string pour le CSV
                     doc_csv = doc.copy()
-                    doc_csv.pop("_id", None)  # Enlève le champ _id s'il existe
+                    doc_csv.pop("_id", None)  
                     if isinstance(doc_csv["timestamp"], datetime):
                         doc_csv["timestamp"] = doc_csv["timestamp"].isoformat()
                     if isinstance(doc_csv["time_local"], datetime):
